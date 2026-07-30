@@ -22,6 +22,21 @@ export function ReportView({
     <div className="flex flex-col gap-5 animate-rise">
       <ScoreSummary report={report} onRerun={onRerun} isRerunning={isRerunning} />
 
+      {report.warnings.map((warning) => (
+        <Card
+          key={warning}
+          className="flex items-start gap-3 border-average/30 bg-average/5 px-5 py-4"
+        >
+          <AlertIcon className="mt-0.5 size-4 shrink-0 text-average" />
+          <div>
+            <p className="text-[14px] font-medium">This run was incomplete</p>
+            <p className="mt-1 max-w-prose text-[13px] leading-relaxed text-muted">
+              {warning}
+            </p>
+          </div>
+        </Card>
+      ))}
+
       {report.fieldData ? (
         <FieldDataPanel fieldData={report.fieldData} url={report.finalUrl} />
       ) : (
@@ -50,7 +65,7 @@ export function ReportView({
       <AuditPanel
         icon={<BoltIcon className="size-4" />}
         title="Opportunities"
-        description="Changes with an estimated time saving, biggest win first. Savings are modelled, not guaranteed."
+        description="Lighthouse's prioritised fixes. Each badge shows the metric a fix would move and by roughly how much — these are models, not promises."
         audits={report.opportunities}
         emptyMessage="No load-time opportunities found — nothing here would measurably speed the page up."
       />

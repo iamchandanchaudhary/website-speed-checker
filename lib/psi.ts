@@ -13,6 +13,7 @@ import type {
   FieldData,
   FieldMetric,
   LabMetric,
+  MetricSaving,
   Rating,
   Screenshot,
   SpeedReport,
@@ -32,12 +33,24 @@ const CATEGORY_TITLES: Record<CategoryId, string> = {
   seo: "SEO",
 };
 
+/**
+ * Time savings are reported per metric. CLS is deliberately excluded — its
+ * "saving" is an unitless layout-shift delta, not milliseconds.
+ */
+const TIMED_SAVING_METRICS = new Set(["LCP", "FCP", "TBT", "INP"]);
+
 /** Lab audits we surface as headline metrics, in display order. */
 const LAB_METRICS: {
   id: string;
   label: string;
   acronym: string;
   weighted: boolean;
+  /**
+   * Format `numericValue` instead of using Lighthouse's `displayValue`. Needed
+   * for audits whose displayValue is a sentence ("Root document took 70 ms")
+   * rather than a value that fits in a metric tile.
+   */
+  preferNumeric?: boolean;
 }[] = [
   {
     id: "first-contentful-paint",
@@ -69,6 +82,7 @@ const LAB_METRICS: {
     label: "Server Response Time",
     acronym: "TTFB",
     weighted: false,
+    preferNumeric: true,
   },
 ];
 
@@ -134,14 +148,20 @@ interface RawAudit {
   description?: string;
   score?: number | null;
   scoreDisplayMode?: string;
+  /** Set when `scoreDisplayMode` is "error"; carries a trailing "(CODE)". */
+  errorMessage?: string;
   displayValue?: string;
   numericValue?: number;
+  /** Lighthouse 10+: estimated improvement per metric, e.g. `{ LCP: 3000 }`. */
+  metricSavings?: Record<string, number>;
   details?: {
     type?: string;
+    /** Only present on legacy `type: "opportunity"` audits. */
     overallSavingsMs?: number;
     overallSavingsBytes?: number;
     data?: string;
-    // `final-screenshot` nests its dimensions differently across LH versions.
+    width?: number;
+    height?: number;
     [key: string]: unknown;
   };
 }
@@ -266,7 +286,9 @@ export async function runPageSpeed(
   url: string,
   strategy: Strategy,
 ): Promise<SpeedReport> {
-  const apiKey = process.env.Page_Speed_API;
+  // `Page_Speed_API` is the name used in this project's .env; the second is the
+  // conventional name, accepted so deploy targets can use either.
+  const apiKey = process.env.Page_Speed_API ?? process.env.PAGESPEED_API_KEY;
 
   const endpoint = new URL(PSI_ENDPOINT);
   endpoint.searchParams.set("url", url);
@@ -395,6 +417,7 @@ function normalizeReport(
     fetchTime: lhr.fetchTime ?? new Date().toISOString(),
     lighthouseVersion: lhr.lighthouseVersion ?? null,
     categories,
+    warnings: collectWarnings(audits),
     labMetrics: collectLabMetrics(audits),
     fieldData: collectFieldData(payload),
     opportunities,
@@ -412,14 +435,28 @@ function collectLabMetrics(audits: Record<string, RawAudit>): LabMetric[] {
 
   for (const spec of LAB_METRICS) {
     const audit = audits[spec.id];
-    if (!audit || audit.scoreDisplayMode === "notApplicable") continue;
+    if (!audit) continue;
+    // An errored metric has no value to show — `collectWarnings` explains why.
+    if (
+      audit.scoreDisplayMode === "notApplicable" ||
+      audit.scoreDisplayMode === "error"
+    ) {
+      continue;
+    }
+
+    const numericValue =
+      typeof audit.numericValue === "number" ? audit.numericValue : null;
+    const displayValue =
+      spec.preferNumeric && numericValue !== null
+        ? formatMilliseconds(numericValue)
+        : (audit.displayValue ?? (numericValue !== null ? formatMilliseconds(numericValue) : "—"));
 
     metrics.push({
       id: spec.id,
       label: audit.title ?? spec.label,
       acronym: spec.acronym,
-      displayValue: audit.displayValue ?? "—",
-      numericValue: typeof audit.numericValue === "number" ? audit.numericValue : null,
+      displayValue,
+      numericValue,
       score: toScore(audit.score),
       description: stripReferences(audit.description ?? ""),
       weighted: spec.weighted,
@@ -427,6 +464,44 @@ function collectLabMetrics(audits: Record<string, RawAudit>): LabMetric[] {
   }
 
   return metrics;
+}
+
+/**
+ * Lighthouse's own error strings assume you are running it locally ("keep the
+ * browser window in the foreground"), which is misleading for a remote run.
+ * Rewrite the codes we see in practice and fall back to the raw message.
+ */
+const LIGHTHOUSE_ERROR_HELP: Record<string, string> = {
+  NO_FCP:
+    "Lighthouse never saw this page paint any content, so the paint-based metrics (FCP, LCP, Speed Index, Total Blocking Time) could not be measured and there is no performance score. This usually means the site detected and blocked the test browser, or the page failed to render without user interaction. Re-running sometimes succeeds.",
+  NO_LCP:
+    "Lighthouse could not identify a largest contentful element, so LCP is missing from this run. This normally happens when the page renders no meaningful content before the test ends.",
+  NO_SPEEDLINE_FRAMES:
+    "Lighthouse captured no frames of the page loading, so the visual metrics are missing from this run.",
+  ERRORED_DOCUMENT_REQUEST:
+    "The page's own document request failed during the run, so most metrics are missing. Check that the URL loads reliably for anonymous visitors.",
+  FAILED_DOCUMENT_REQUEST:
+    "The page's own document request failed during the run, so most metrics are missing. Check that the URL loads reliably for anonymous visitors.",
+};
+
+function collectWarnings(audits: Record<string, RawAudit>): string[] {
+  const messages = new Set<string>();
+
+  for (const spec of LAB_METRICS) {
+    const audit = audits[spec.id];
+    if (audit?.scoreDisplayMode !== "error" || !audit.errorMessage) continue;
+
+    const code = /\(([A-Z_]+)\)\s*$/.exec(audit.errorMessage)?.[1];
+    messages.add(
+      (code && LIGHTHOUSE_ERROR_HELP[code]) ||
+        audit.errorMessage.replace(
+          / Please ensure you keep the browser window in the foreground during the load and try again\./,
+          "",
+        ),
+    );
+  }
+
+  return [...messages];
 }
 
 function collectFieldData(payload: RawPsiResponse): FieldData | null {
@@ -504,7 +579,6 @@ function collectAudits(
       continue;
     }
 
-    const savingsMs = audit.details?.overallSavingsMs ?? null;
     const savingsBytes = audit.details?.overallSavingsBytes ?? null;
 
     const item: AuditItem = {
@@ -514,22 +588,53 @@ function collectAudits(
       displayValue: audit.displayValue ?? null,
       score,
       rating: scoreToRating(score),
-      savingsMs: typeof savingsMs === "number" && savingsMs > 0 ? savingsMs : null,
+      savings: collectSavings(audit),
       savingsBytes:
         typeof savingsBytes === "number" && savingsBytes > 0 ? savingsBytes : null,
     };
 
-    // Lighthouse 10+ folded "opportunities" into the diagnostics group, so the
-    // estimated-savings payload is what actually distinguishes the two.
+    // Lighthouse 13 replaced the "opportunities" group with "insights", and
+    // kept a handful of legacy `type: "opportunity"` audits under diagnostics.
+    // Both belong in the actionable list; everything else is context.
     const isOpportunity =
-      audit.details?.type === "opportunity" || item.savingsMs !== null;
+      ref.group === "insights" || audit.details?.type === "opportunity";
     (isOpportunity ? opportunities : diagnostics).push(item);
   }
 
-  opportunities.sort((a, b) => (b.savingsMs ?? 0) - (a.savingsMs ?? 0));
-  diagnostics.sort((a, b) => (a.score ?? 1) - (b.score ?? 1));
+  opportunities.sort(
+    (a, b) => maxSaving(b) - maxSaving(a) || (a.score ?? 1) - (b.score ?? 1),
+  );
+  diagnostics.sort(
+    (a, b) => (a.score ?? 1) - (b.score ?? 1) || maxSaving(b) - maxSaving(a),
+  );
 
   return { opportunities, diagnostics, passedAudits, scoredAudits };
+}
+
+/**
+ * Lighthouse 13 reports savings in `metricSavings` and leaves
+ * `details.overallSavingsMs` unset on the new insight audits; older
+ * opportunity audits do the opposite. Read both.
+ */
+function collectSavings(audit: RawAudit): MetricSaving[] {
+  const savings: MetricSaving[] = [];
+
+  for (const [metric, ms] of Object.entries(audit.metricSavings ?? {})) {
+    if (!TIMED_SAVING_METRICS.has(metric)) continue;
+    if (typeof ms !== "number" || ms <= 0) continue;
+    savings.push({ metric, ms });
+  }
+
+  const overall = audit.details?.overallSavingsMs;
+  if (!savings.length && typeof overall === "number" && overall > 0) {
+    savings.push({ metric: "Load", ms: overall });
+  }
+
+  return savings.sort((a, b) => b.ms - a.ms);
+}
+
+function maxSaving(item: AuditItem): number {
+  return item.savings[0]?.ms ?? 0;
 }
 
 function collectScreenshot(audits: Record<string, RawAudit>): Screenshot | null {

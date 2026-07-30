@@ -57,6 +57,12 @@ export interface FieldData {
   metrics: FieldMetric[];
 }
 
+/** "Fixing this would improve LCP by 3000ms" — Lighthouse's own estimate. */
+export interface MetricSaving {
+  metric: string;
+  ms: number;
+}
+
 export interface AuditItem {
   id: string;
   title: string;
@@ -64,7 +70,8 @@ export interface AuditItem {
   displayValue: string | null;
   score: number | null;
   rating: Rating;
-  savingsMs: number | null;
+  /** Per-metric time savings, largest first. Empty when Lighthouse gives none. */
+  savings: MetricSaving[];
   savingsBytes: number | null;
 }
 
@@ -82,6 +89,12 @@ export interface SpeedReport {
   fetchTime: string;
   lighthouseVersion: string | null;
   categories: CategoryScore[];
+  /**
+   * Non-fatal problems with the run — most often Lighthouse failing to measure
+   * paint because the site blocked the test browser. The report is still
+   * usable; these explain any missing numbers.
+   */
+  warnings: string[];
   labMetrics: LabMetric[];
   fieldData: FieldData | null;
   opportunities: AuditItem[];

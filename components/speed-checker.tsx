@@ -183,8 +183,13 @@ export function SpeedChecker() {
             <ReportView
               report={report}
               isRerunning={isLoading}
+              // Re-run against the submitted text, not the report's normalized
+              // URL, so the cache key is unchanged and the current report stays
+              // on screen while the new one runs.
               onRerun={() =>
-                void runAnalysis(report.requestedUrl, strategy, { force: true })
+                void runAnalysis(submittedUrl ?? report.requestedUrl, strategy, {
+                  force: true,
+                })
               }
             />
           ) : null}

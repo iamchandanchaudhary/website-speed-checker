@@ -1,13 +1,7 @@
 import type { AuditItem } from "@/lib/types";
-import {
-  RATING_FILL,
-  RATING_PILL,
-  auditDocsUrl,
-  formatBytes,
-  formatMs,
-} from "@/lib/format";
-import { Card, CardHeader, Pill } from "./ui";
-import { BoltIcon, CheckIcon, ChevronIcon, ClockIcon } from "./icons";
+import { RATING_FILL, auditDocsUrl, formatBytes, formatMs } from "@/lib/format";
+import { Card, CardHeader } from "./ui";
+import { CheckIcon, ChevronIcon } from "./icons";
 
 /**
  * Uses native <details> for expansion so the list costs no client JS — the
@@ -26,8 +20,6 @@ export function AuditPanel({
   icon: React.ReactNode;
   emptyMessage: string;
 }) {
-  const totalSavings = audits.reduce((sum, a) => sum + (a.savingsMs ?? 0), 0);
-
   return (
     <Card>
       <CardHeader
@@ -35,11 +27,10 @@ export function AuditPanel({
         title={title}
         description={description}
         aside={
-          totalSavings > 0 ? (
-            <Pill className={RATING_PILL.average}>
-              <BoltIcon className="size-3" />
-              Up to {formatMs(totalSavings)} to save
-            </Pill>
+          audits.length ? (
+            <span className="rounded-full border border-line bg-elevated px-2.5 py-1 text-[11px] font-medium text-muted">
+              {audits.length} to review
+            </span>
           ) : null
         }
       />
@@ -72,21 +63,13 @@ function AuditRow({ audit }: { audit: AuditItem }) {
             {audit.title}
           </span>
 
-          <span className="hidden shrink-0 items-center gap-2 text-[12px] text-faint sm:flex">
-            {audit.displayValue ? <span>{audit.displayValue}</span> : null}
-            {audit.savingsBytes !== null ? (
-              <span className="rounded bg-elevated px-1.5 py-0.5 ring-1 ring-line">
-                {formatBytes(audit.savingsBytes)}
-              </span>
-            ) : null}
-          </span>
-
-          {audit.savingsMs !== null ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-average/10 px-2 py-1 text-[11.5px] font-semibold tabular-nums text-average">
-              <ClockIcon className="size-3" />
-              {formatMs(audit.savingsMs)}
+          {audit.displayValue ? (
+            <span className="hidden shrink-0 text-[12px] text-faint sm:block">
+              {audit.displayValue}
             </span>
           ) : null}
+
+          <SavingsBadges savings={audit.savings} />
 
           <ChevronIcon className="size-4 shrink-0 text-faint transition-transform group-open:rotate-180" />
         </summary>
@@ -95,9 +78,15 @@ function AuditRow({ audit }: { audit: AuditItem }) {
           <p className="max-w-prose text-[13px] leading-relaxed text-muted">
             {audit.description}
           </p>
-          <div className="mt-2.5 flex flex-wrap items-center gap-3 text-[12px]">
+
+          <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
             {audit.displayValue ? (
               <span className="text-faint sm:hidden">{audit.displayValue}</span>
+            ) : null}
+            {audit.savingsBytes !== null ? (
+              <span className="text-faint">
+                Around {formatBytes(audit.savingsBytes)} of transfer saved
+              </span>
             ) : null}
             <a
               href={auditDocsUrl(audit.id)}
@@ -111,5 +100,27 @@ function AuditRow({ audit }: { audit: AuditItem }) {
         </div>
       </details>
     </li>
+  );
+}
+
+/** e.g. "LCP −3.0 s" — the metric each fix would move, and by how much. */
+function SavingsBadges({ savings }: { savings: AuditItem["savings"] }) {
+  if (!savings.length) return null;
+
+  return (
+    <span className="flex shrink-0 gap-1">
+      {savings.slice(0, 2).map((saving) => (
+        <span
+          key={saving.metric}
+          className="inline-flex items-center gap-1 rounded-md bg-average/10 px-2 py-1 text-[11.5px] font-semibold tabular-nums text-average"
+          title={`Fixing this could improve ${saving.metric} by up to ${formatMs(saving.ms)}`}
+        >
+          <span className="font-mono text-[10px] opacity-70">
+            {saving.metric}
+          </span>
+          −{formatMs(saving.ms)}
+        </span>
+      ))}
+    </span>
   );
 }

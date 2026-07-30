@@ -59,7 +59,8 @@ export function formatScore(score: number | null): string {
 
 export function formatMs(ms: number | null): string {
   if (ms === null) return "—";
-  if (ms >= 1000) return `${(ms / 1000).toFixed(2)} s`;
+  // One decimal: these are modelled estimates, not measurements.
+  if (ms >= 1000) return `${(ms / 1000).toFixed(1)} s`;
   return `${Math.round(ms)} ms`;
 }
 

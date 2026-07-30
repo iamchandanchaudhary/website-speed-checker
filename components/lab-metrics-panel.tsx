@@ -16,11 +16,17 @@ export function LabMetricsPanel({ metrics }: { metrics: LabMetric[] }) {
         title="Lab metrics"
         description="A single simulated load on throttled hardware and network. Use these to compare before and after a change."
       />
-      <div className="grid gap-px bg-line sm:grid-cols-2">
-        {metrics.map((metric) => (
-          <MetricCell key={metric.id} metric={metric} />
-        ))}
-      </div>
+      {metrics.length === 0 ? (
+        <p className="px-5 py-6 text-[13px] text-muted">
+          Lighthouse could not measure any lab metrics on this run.
+        </p>
+      ) : (
+        <div className="grid gap-px bg-line sm:grid-cols-2">
+          {metrics.map((metric) => (
+            <MetricCell key={metric.id} metric={metric} />
+          ))}
+        </div>
+      )}
     </Card>
   );
 }

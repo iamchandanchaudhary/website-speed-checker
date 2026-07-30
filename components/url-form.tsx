@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Strategy } from "@/lib/types";
 import { DesktopIcon, MobileIcon, SearchIcon } from "./icons";
 
-const EXAMPLES = ["wikipedia.org", "github.com", "bbc.co.uk"];
+const EXAMPLES = ["wikipedia.org", "github.com", "vercel.com"];
 
 export function UrlForm({
   strategy,
