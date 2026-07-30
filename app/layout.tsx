@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Website Speed Checker — Free Core Web Vitals & Lighthouse Test",
+    default: "Website Speed Checker — 2DigitInnovations",
     template: "%s · Website Speed Checker",
   },
   description:
