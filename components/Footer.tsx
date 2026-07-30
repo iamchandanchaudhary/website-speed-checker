@@ -1,10 +1,18 @@
-export function SiteFooter() {
+export function Footer() {
   return (
     <footer className="border-t border-line">
       <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-8 text-sm text-faint sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <p>
-          Website Speed Checker — lab data from Google Lighthouse, field data
-          from the Chrome UX Report.
+          Developed by{" "}
+          <a
+            className="text-fg transition-colors hover:text-faint"
+            href="https://2digitinnovations.com"
+            target="_blank"
+            rel="noreferrer noopener"
+          >
+            2DigitInnovations
+          </a>{" "}
+          — a software development company.
         </p>
         <div className="flex flex-wrap gap-x-5 gap-y-2">
           <a

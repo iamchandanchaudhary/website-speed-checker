@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Strategy } from "@/lib/types";
 import { DesktopIcon, MobileIcon, SearchIcon } from "./icons";
 
-const EXAMPLES = ["wikipedia.org", "github.com", "vercel.com"];
+const EXAMPLES = ["2digitinnovations.com", "github.com", "vercel.com"];
 
 export function UrlForm({
   strategy,
@@ -118,11 +118,10 @@ function StrategyToggle({
             aria-checked={active}
             disabled={disabled}
             onClick={() => onChange(value)}
-            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-50 ${
-              active
+            className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[13px] font-medium transition-colors disabled:opacity-50 ${active
                 ? "bg-surface text-fg shadow-sm ring-1 ring-line"
                 : "text-muted hover:text-fg"
-            }`}
+              }`}
           >
             <Icon className="size-3.5" />
             {label}

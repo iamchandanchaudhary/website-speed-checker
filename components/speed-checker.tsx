@@ -26,14 +26,6 @@ import { AlertIcon } from "./icons";
 
 type Status = "idle" | "loading" | "error";
 
-/**
- * Owns the whole checking flow: submission, per-strategy result cache,
- * shareable URL state, and recent-check history.
- *
- * Results are cached per `strategy::url` in component state so flipping
- * between Mobile and Desktop after both have run is instant and costs no
- * extra API quota.
- */
 export function SpeedChecker() {
   // `?url=` makes a report shareable. Reading it with useSearchParams (rather
   // than from an effect) means the prefilled form renders on the first pass.
@@ -183,9 +175,6 @@ export function SpeedChecker() {
             <ReportView
               report={report}
               isRerunning={isLoading}
-              // Re-run against the submitted text, not the report's normalized
-              // URL, so the cache key is unchanged and the current report stays
-              // on screen while the new one runs.
               onRerun={() =>
                 void runAnalysis(submittedUrl ?? report.requestedUrl, strategy, {
                   force: true,

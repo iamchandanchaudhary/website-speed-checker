@@ -18,12 +18,12 @@ export default function Home() {
 
         <div className="relative mx-auto max-w-4xl px-4 pb-4 pt-14 text-center sm:px-6 sm:pt-20">
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-[12px] font-medium text-muted">
-            <GaugeIcon className="size-3.5 text-brand" />
-            Google Lighthouse + real Chrome user data
+            <GaugeIcon className="size-3.5 text-[#6b55fa]" />
+            Website Speed Checker
           </span>
 
           <h1 className="mt-5 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
-            How fast is your website, <span className="text-brand">really?</span>
+            How fast is your website, <span className="text-[#6b55fa]">really?</span>
           </h1>
 
           <p className="mx-auto mt-4 max-w-2xl text-pretty text-[16px] leading-relaxed text-muted sm:text-[17px]">
@@ -36,8 +36,6 @@ export default function Home() {
       </section>
 
       <div className="relative mx-auto max-w-4xl px-4 pb-16 sm:px-6">
-        {/* SpeedChecker reads ?url= with useSearchParams, so it is client-rendered
-            while the rest of this statically prerendered page streams in. */}
         <Suspense fallback={<CheckerSkeleton />}>
           <SpeedChecker />
         </Suspense>
@@ -53,7 +51,7 @@ export default function Home() {
 
           <div className="mt-10 grid gap-5 md:grid-cols-2">
             <Card className="p-6">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-[#6b55fa]/10 text-[#6b55fa]">
                 <UsersIcon className="size-5" />
               </span>
               <h3 className="mt-4 text-[16px] font-semibold tracking-tight">
@@ -69,7 +67,7 @@ export default function Home() {
             </Card>
 
             <Card className="p-6">
-              <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-[#6b55fa]/10 text-[#6b55fa]">
                 <BeakerIcon className="size-5" />
               </span>
               <h3 className="mt-4 text-[16px] font-semibold tracking-tight">
@@ -131,51 +129,6 @@ export default function Home() {
           </div>
         </div>
       </section>
-
-      <section id="faq" className="scroll-mt-20 border-t border-line bg-surface/40">
-        <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-          <SectionIntro
-            eyebrow="FAQ"
-            title="Common questions"
-            body="Short answers to the things people ask after their first run."
-          />
-
-          <div className="mt-8 divide-y divide-line rounded-2xl border border-line bg-surface">
-            {FAQ.map((item) => (
-              <details key={item.question} className="group">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[14px] font-medium transition-colors hover:text-brand">
-                  {item.question}
-                  <span className="shrink-0 text-faint transition-transform group-open:rotate-45">
-                    +
-                  </span>
-                </summary>
-                <p className="px-5 pb-4 text-[13.5px] leading-relaxed text-muted">
-                  {item.answer}
-                </p>
-              </details>
-            ))}
-          </div>
-
-          <div className="mt-10 flex flex-col items-center gap-4 rounded-2xl border border-line bg-surface px-6 py-10 text-center">
-            <span className="flex size-10 items-center justify-center rounded-xl bg-brand/10 text-brand">
-              <BoltIcon className="size-5" />
-            </span>
-            <h2 className="text-[20px] font-semibold tracking-tight">
-              Ready to see your score?
-            </h2>
-            <p className="max-w-md text-[14px] leading-relaxed text-muted">
-              Run a test, fix the top opportunity, then re-run to confirm it
-              worked.
-            </p>
-            <a
-              href="#checker"
-              className="rounded-xl bg-brand px-5 py-2.5 text-[14px] font-semibold text-on-brand transition-colors hover:bg-brand-strong"
-            >
-              Analyse a website
-            </a>
-          </div>
-        </div>
-      </section>
     </>
   );
 }
@@ -198,7 +151,7 @@ function SectionIntro({
 }) {
   return (
     <div className="max-w-2xl">
-      <span className="text-[12px] font-medium uppercase tracking-wide text-brand">
+      <span className="text-[12px] font-medium uppercase tracking-wide text-[#6b55fa]">
         {eyebrow}
       </span>
       <h2 className="mt-2 text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
@@ -263,38 +216,5 @@ const METRIC_GUIDE = [
     acronym: "TTFB",
     threshold: "under 800ms",
     body: "How long your server took to start responding. Slow TTFB delays everything after it, so fix this before optimising anything on the front end.",
-  },
-];
-
-const FAQ = [
-  {
-    question: "Why is my score different every time I run it?",
-    answer:
-      "Lab runs happen on shared Google infrastructure, so CPU contention and network variance move the score by a few points between runs. Treat single-digit differences as noise. If you need a reliable before-and-after, run each version three times and compare the medians.",
-  },
-  {
-    question: "Why does the real-user section say there's no data?",
-    answer:
-      "The Chrome UX Report only publishes data for pages with enough traffic from opted-in Chrome users. Smaller sites often have origin-level data but no page-level data, and brand new sites have neither. Lab results still work either way.",
-  },
-  {
-    question: "Should I optimise for mobile or desktop?",
-    answer:
-      "Mobile. Google indexes and ranks using the mobile version of your page, and the mobile test deliberately emulates a mid-range phone on a slow 4G connection — which is closer to how most people actually browse than a desktop on fibre.",
-  },
-  {
-    question: "Is a 100 score the goal?",
-    answer:
-      "No. Chasing the last few points usually costs more than it returns. Getting into the green band (90+) and passing Core Web Vitals with real users is what affects rankings and conversions; beyond that, spend the time elsewhere.",
-  },
-  {
-    question: "Can I test a staging site or a page behind a login?",
-    answer:
-      "No. The analysis runs on Google's servers, so the URL has to be publicly reachable. Pages behind authentication, an IP allowlist, or a firewall will fail — and so will localhost.",
-  },
-  {
-    question: "Do you store my results?",
-    answer:
-      "Results are cached in server memory for ten minutes so repeat checks of the same URL return instantly, and your recent checks are kept in your own browser's local storage. Nothing is written to a database, and you can clear your history at any time.",
   },
 ];
