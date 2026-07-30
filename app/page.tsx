@@ -26,7 +26,7 @@ export default function Home() {
             How fast is your website, <span className="text-[#6b55fa]">really?</span>
           </h1>
 
-          <p className="mx-auto mt-4 max-w-2xl text-pretty text-[16px] leading-relaxed text-muted sm:text-[17px]">
+          <p className="mx-auto mt-4 max-w-2xl text-pretty text-sm leading-relaxed text-muted sm:text-base">
             Run a full Lighthouse audit on any public URL. You&apos;ll get Core
             Web Vitals from real visitors, lab metrics from a controlled run, and
             a prioritised list of what to fix first — in under a minute, free, no
