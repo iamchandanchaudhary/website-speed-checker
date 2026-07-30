@@ -1,1 +1,117 @@
 @import "tailwindcss";
+
+/*
+ * Semantic tokens. The raw values live on :root and flip with the OS colour
+ * scheme; `@theme inline` maps them into Tailwind so utilities like
+ * `bg-surface`, `text-muted` and `stroke-good` resolve in both themes without
+ * a `dark:` variant on every element.
+ */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-on-brand: var(--on-brand);
+  --color-good: var(--good);
+  --color-average: var(--average);
+  --color-poor: var(--poor);
+
+  --animate-shimmer: shimmer 1.8s ease-in-out infinite;
+  --animate-rise: rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+:root {
+  --canvas: #f4f6fa;
+  --surface: #ffffff;
+  --elevated: #ffffff;
+  --line: #e3e7ee;
+  --fg: #101828;
+  --muted: #4f5b73;
+  --faint: #8a94a6;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --on-brand: #ffffff;
+  --good: #0aa25f;
+  --average: #d97706;
+  --poor: #e02f2f;
+  --grid: rgba(16, 24, 40, 0.05);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #070a11;
+    --surface: #0e131c;
+    --elevated: #141b26;
+    --line: #212a38;
+    --fg: #e9eef7;
+    --muted: #9aa6ba;
+    --faint: #6d7889;
+    --brand: #8b85ff;
+    --brand-strong: #a5a0ff;
+    --on-brand: #0b0f18;
+    --good: #1ad57f;
+    --average: #ffb224;
+    --poor: #ff6257;
+    --grid: rgba(255, 255, 255, 0.04);
+  }
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+body {
+  background-color: var(--canvas);
+  color: var(--fg);
+  font-family: var(--font-sans);
+}
+
+/* Faint graph-paper backdrop for the hero. */
+.grid-backdrop {
+  background-image:
+    linear-gradient(to right, var(--grid) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 40%, transparent 100%);
+}
+
+*:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
