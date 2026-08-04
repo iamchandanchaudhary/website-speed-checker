@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Website Speed Checker — 2DigitInnovations",
+    default: "Website Speed Checker — C2Codebase",
     template: "%s · Website Speed Checker",
   },
   description:
@@ -29,6 +29,8 @@ export const metadata: Metadata = {
     "lighthouse audit",
     "pagespeed insights",
     "largest contentful paint",
+    "Chandan Chaudhary",
+    "C2Codebase",
   ],
   applicationName: "Website Speed Checker",
   openGraph: {
