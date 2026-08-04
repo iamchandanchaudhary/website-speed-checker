@@ -1,43 +1,37 @@
 import Link from "next/link";
 import {
-  BehanceIcon,
-  DribbbleIcon,
-  FacebookIcon,
+  GitHubIcon,
+  GmailIcon,
   InstagramIcon,
   LinkedInIcon,
-  PinterestIcon,
+  YouTubeIcon,
 } from "./icons";
 
 const socialLinks = [
   {
-    name: "Facebook",
-    Icon: FacebookIcon,
-    href: "https://www.facebook.com/2DigitInnovations",
+    name: "LinkedIn",
+    Icon: LinkedInIcon,
+    href: "https://www.linkedin.com/in/chandan--chaudhary/",
   },
   {
     name: "Instagram",
     Icon: InstagramIcon,
-    href: "https://www.instagram.com/2digitinnovations/",
+    href: "https://www.instagram.com/_.chandan_chaudhary/",
   },
   {
-    name: "LinkedIn",
-    Icon: LinkedInIcon,
-    href: "https://www.linkedin.com/company/2digitinnovations/",
+    name: "GitHub",
+    Icon: GitHubIcon,
+    href: "https://github.com/iamchandanchaudhary",
   },
   {
-    name: "Dribbble",
-    Icon: DribbbleIcon,
-    href: "https://dribbble.com/2digitinnovations",
+    name: "Gmail",
+    Icon: GmailIcon,
+    href: "mailto:chandanchaudhary533@gmail.com",
   },
   {
-    name: "Behance",
-    Icon: BehanceIcon,
-    href: "https://www.behance.net/2digitinnovations",
-  },
-  {
-    name: "Pinterest",
-    Icon: PinterestIcon,
-    href: "https://in.pinterest.com/2digitinnovations/_created/",
+    name: "YouTube",
+    Icon: YouTubeIcon,
+    href: "https://www.youtube.com/@c2explains",
   },
 ];
 
@@ -49,13 +43,13 @@ export function Footer() {
           Developed by{" "}
           <a
             className="text-white transition-colors hover:text-gray-400"
-            href="https://2digitinnovations.com"
+            href="https://www.chandanchaudhary.in/"
             target="_blank"
             rel="noreferrer noopener"
           >
-            2DigitInnovations
+            Chandan Chaudhary
           </a>{" "}
-          — a software development company.
+          — a software developer.
         </p>
 
         <div className="flex flex-wrap gap-2.5">
